@@ -397,7 +397,7 @@ async function orderPhotos(request, env) {
     if (owner !== user.uid) throw Error("ACCESS_DENIED");
     const order = await fetch(
       "https://firestore.googleapis.com/v1/projects/garanti-group/databases/(default)/documents/orders/" + orderId,
-      {headers: {Authorization: request.headers.get("Authorization")}, redirect: "error", signal: AbortSignal.timeout(10000)}
+      {headers: {Authorization: request.headers.get("Authorization")}, redirect: "manual", signal: AbortSignal.timeout(10000)}
     );
     if ([401, 403, 404].includes(order.status)) throw Error("ACCESS_DENIED");
     if (!order.ok) throw Error("AUTH_SERVICE_UNAVAILABLE");
@@ -413,7 +413,7 @@ async function orderPhotos(request, env) {
   const github = "https://api.github.com/repos/" + ORDER_PHOTO_REPO;
   const headers = {Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "User-Agent": "Garanti-Order-Photos"};
   const githubFetch = (url, options = {}) => fetch(url, {
-    ...options, headers: {...headers, ...options.headers}, redirect: "error", signal: AbortSignal.timeout(20000)
+    ...options, headers: {...headers, ...options.headers}, redirect: "manual", signal: AbortSignal.timeout(20000)
   });
   const repository = await githubFetch(github);
   if (!repository.ok || (await repository.json()).private !== true) {
@@ -445,6 +445,14 @@ async function orderPhotos(request, env) {
         const previous = new Uint8Array(await existing.arrayBuffer());
         if (previous.length === bytes.length && bytes.every((value, index) => value === previous[index])) {
           return json({ok: true});
+        }
+      }
+      const metadata = await githubFetch(url);
+      if (metadata.ok) {
+        const {sha} = await metadata.json();
+        if (/^[a-f0-9]{40}$/.test(sha)) {
+          const updated = await githubWrite("PUT", {message: "Replace private draft photo", content, sha});
+          if (updated.status === 200) return json({ok: true});
         }
       }
       return json({error: "ORDER_PHOTO_CONFLICT"}, 409);

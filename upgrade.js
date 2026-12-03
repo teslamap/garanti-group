@@ -1,6 +1,6 @@
 const hasFirebase=!!window.GG_CONFIG?.firebase;
 let firebaseModule;
-const firebase=()=>firebaseModule??=import('./firebase-client.js?v=order-photos-20261203');
+const firebase=()=>firebaseModule??=import('./firebase-client.js?v=order-photo-retry-20261203');
 const base=(window.GG_CONFIG?.apiBase||'').replace(/\/$/,'');
 const $=(s,r=document)=>r.querySelector(s);let token='',content={texts:{},projects:[],links:{}};
 const projectTypes=['ალუმინის კარ-ფანჯარა','მეტალოპლასტმასის კარ-ფანჯარა','მინის ფასადი / ვიტრაჟი','მინის ტიხარი','მინის მოაჯირი','საშხაპე კაბინა','სხვა'];

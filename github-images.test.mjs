@@ -97,25 +97,32 @@ test('order photos upload only for the draft owner and are served only to admins
  const url='https://worker.example/api/order-photos?path='+encodeURIComponent(path);
  const bytes=Buffer.from(image.split(',')[1],'base64');
  const permissions={ORDER_PHOTOS_GITHUB_TOKEN:'test-private-token'};
- let admin=false, privateRepo=true, owner='test-admin', stored=false;
+ let admin=false, privateRepo=true, owner='test-admin', stored=null;
  globalThis.fetch=async (url,options)=>{
   if(url.endsWith('/admins/test-admin'))return Response.json({fields:{active:{booleanValue:admin}}});
-  if(url.endsWith('/orders/'+orderId))return Response.json({fields:{ownerUid:{stringValue:owner},status:{stringValue:'მზადდება'},itemCount:{integerValue:'1'}}});
+  if(url.endsWith('/orders/'+orderId)){
+   assert.equal(options.redirect,'manual');
+   return Response.json({fields:{ownerUid:{stringValue:owner},status:{stringValue:'მზადდება'},itemCount:{integerValue:'1'}}});
+  }
   assert.equal(options.headers.Authorization,'Bearer test-private-token');
+  assert.equal(options.redirect,'manual');
   if(url===repo)return Response.json({private:privateRepo});
   assert.equal(url,repo+'/contents/'+path);
   if(options.method==='PUT'){
-   assert.deepEqual(Buffer.from(JSON.parse(options.body).content,'base64'),bytes);
-   if(stored)return new Response(null,{status:422});
-   stored=true; return new Response(null,{status:201});
+   const body=JSON.parse(options.body);
+   if(stored && !body.sha)return new Response(null,{status:422});
+   if(stored)assert.equal(body.sha,sha);
+   stored=Buffer.from(body.content,'base64');
+   return new Response(null,{status:body.sha?200:201});
   }
+  if(options.headers.Accept==='application/vnd.github+json')return Response.json({sha});
   assert.equal(options.headers.Accept,'application/vnd.github.raw+json');
-  return new Response(bytes);
+  return new Response(stored);
  };
- const request=(method='GET',authorized=true)=>{
+ const request=(method='GET',authorized=true,photoBytes=bytes)=>{
   const headers=authorized?{Authorization:'Bearer '+token}:{};
   const form=method==='POST'?new FormData():undefined;
-  form?.append('file',new Blob([bytes],{type:'image/png'}),'photo.png');
+  form?.append('file',new Blob([photoBytes],{type:'image/png'}),'photo.png');
   return worker.fetch(new Request(url,{method,headers,body:form}),permissions);
  };
  try {
@@ -128,10 +135,12 @@ test('order photos upload only for the draft owner and are served only to admins
   privateRepo=true;
   assert.equal((await request('POST')).status,201);
   assert.equal((await request('POST')).status,200);
+  const replacement=Buffer.concat([bytes,Buffer.from([1])]);
+  assert.equal((await request('POST',true,replacement)).status,200);
   admin=true;
   const photo=await request();
   assert.equal(photo.status,200);
   assert.equal(photo.headers.get('Cache-Control'),'private, no-store');
-  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),bytes);
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),replacement);
  } finally {globalThis.fetch=oldFetch;}
 });

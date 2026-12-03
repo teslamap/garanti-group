@@ -197,14 +197,21 @@ async function submit(body) {
   }
 
   const user = await visitor();
-  const fingerprint = JSON.stringify(body);
+  // Firestore fixes the draft fields and photo slots, not the bytes uploaded to them.
+  const fingerprint = JSON.stringify({
+    ...body,
+    items: body.items.map(item => ({
+      ...item,
+      photos: config.orderPhotosUrl ? item.photos.length : item.photos
+    }))
+  });
 
   if (
     activeDraft &&
     activeDraft.fingerprint !== fingerprint
   ) {
     throw Error(
-      'წინა გაგზავნა დაუმთავრებელია. სცადეთ იგივე განაცხადის ხელახლა გაგზავნა ან განაახლეთ გვერდი ახალი განაცხადისთვის.'
+      'წინა განაცხადი ჯერ არ გაგზავნილა. ხელახლა გაგზავნისას შეგიძლიათ შეცვალოთ ფოტოები, თუ მათი რაოდენობა იგივეა. სხვა ცვლილებებისთვის განაახლეთ გვერდი.'
     );
   }
 
@@ -268,7 +275,13 @@ async function submit(body) {
         const form = new FormData();
         form.append('file', await (await fetch(photo)).blob());
         const response = await requestOrderPhoto(path, 'POST', form);
-        if (!response.ok) throw Error('ფოტო ვერ აიტვირთა. სცადეთ იგივე შეკვეთის ხელახლა გაგზავნა.');
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          if (['PRIVATE_ORDER_REPOSITORY_UNAVAILABLE', 'ORDER_PHOTOS_NOT_CONFIGURED'].includes(data?.error)) {
+            throw Error('ფოტოების საცავი დროებით მიუწვდომელია.');
+          }
+          throw Error('ფოტო ვერ აიტვირთა. შეგიძლიათ შეცვალოთ ფოტო და ხელახლა გაგზავნოთ.');
+        }
       } else {
         await uploadString(ref(storage, path), photo, 'data_url');
       }
