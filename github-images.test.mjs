@@ -88,3 +88,50 @@ test('health reports GitHub readiness without exposing token',async()=>{
  const r=await worker.fetch(new Request('https://worker.example/health'),env);
  const body=await r.json();assert.equal(body.projectImageProvider,'github');assert.equal(body.projectImagesConfigured,true);assert.ok(!JSON.stringify(body).includes(env.PROJECT_IMAGES_GITHUB_TOKEN));
 });
+
+test('order photos upload only for the draft owner and are served only to admins from a private repo', async () => {
+ const oldFetch=globalThis.fetch;
+ const repo='https://api.github.com/repos/teslamap/garanti-group-order-photos';
+ const orderId='Abcdefghijklmnopqr01';
+ const path='orders/test-admin/'+orderId+'/0/0';
+ const url='https://worker.example/api/order-photos?path='+encodeURIComponent(path);
+ const bytes=Buffer.from(image.split(',')[1],'base64');
+ const permissions={ORDER_PHOTOS_GITHUB_TOKEN:'test-private-token'};
+ let admin=false, privateRepo=true, owner='test-admin', stored=false;
+ globalThis.fetch=async (url,options)=>{
+  if(url.endsWith('/admins/test-admin'))return Response.json({fields:{active:{booleanValue:admin}}});
+  if(url.endsWith('/orders/'+orderId))return Response.json({fields:{ownerUid:{stringValue:owner},status:{stringValue:'მზადდება'},itemCount:{integerValue:'1'}}});
+  assert.equal(options.headers.Authorization,'Bearer test-private-token');
+  if(url===repo)return Response.json({private:privateRepo});
+  assert.equal(url,repo+'/contents/'+path);
+  if(options.method==='PUT'){
+   assert.deepEqual(Buffer.from(JSON.parse(options.body).content,'base64'),bytes);
+   if(stored)return new Response(null,{status:422});
+   stored=true; return new Response(null,{status:201});
+  }
+  assert.equal(options.headers.Accept,'application/vnd.github.raw+json');
+  return new Response(bytes);
+ };
+ const request=(method='GET',authorized=true)=>{
+  const headers=authorized?{Authorization:'Bearer '+token}:{};
+  const form=method==='POST'?new FormData():undefined;
+  form?.append('file',new Blob([bytes],{type:'image/png'}),'photo.png');
+  return worker.fetch(new Request(url,{method,headers,body:form}),permissions);
+ };
+ try {
+  assert.equal((await request('GET',false)).status,401);
+  assert.equal((await request()).status,403);
+  owner='other-user';
+  assert.equal((await request('POST')).status,403);
+  owner='test-admin'; privateRepo=false;
+  assert.equal((await request('POST')).status,503);
+  privateRepo=true;
+  assert.equal((await request('POST')).status,201);
+  assert.equal((await request('POST')).status,200);
+  admin=true;
+  const photo=await request();
+  assert.equal(photo.status,200);
+  assert.equal(photo.headers.get('Cache-Control'),'private, no-store');
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),bytes);
+ } finally {globalThis.fetch=oldFetch;}
+});

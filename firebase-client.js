@@ -189,7 +189,7 @@ async function submit(body) {
 
   if (
     body.items.some(item => item.photos.length) &&
-    !config.storageEnabled
+    !config.orderPhotosUrl && !config.storageEnabled
   ) {
     throw Error(
       'ფოტოების ონლაინ ატვირთვა ჯერ არ არის ჩართული. შეგიძლიათ განაცხადი ფოტოებიანად ჩამოტვირთოთ ან ფოტოები წაშალოთ და ტექსტური მოთხოვნა გაგზავნოთ.'
@@ -262,13 +262,16 @@ async function submit(body) {
 
   for (let i = 0; i < items.length; i++) {
     for (let j = 0; j < items[i].photos.length; j++) {
-      const file = ref(storage, items[i].photos[j]);
-
-      await uploadString(
-        file,
-        body.items[i].photos[j],
-        'data_url'
-      );
+      const path = items[i].photos[j];
+      const photo = body.items[i].photos[j];
+      if (config.orderPhotosUrl) {
+        const form = new FormData();
+        form.append('file', await (await fetch(photo)).blob());
+        const response = await requestOrderPhoto(path, 'POST', form);
+        if (!response.ok) throw Error('ფოტო ვერ აიტვირთა. სცადეთ იგივე შეკვეთის ხელახლა გაგზავნა.');
+      } else {
+        await uploadString(ref(storage, path), photo, 'data_url');
+      }
     }
   }
 
@@ -281,8 +284,20 @@ async function submit(body) {
   return {id};
 }
 
+async function requestOrderPhoto(path, method, body) {
+  const endpoint = new URL(config.orderPhotosUrl);
+  endpoint.searchParams.set('path', path);
+  const token = await auth.currentUser.getIdToken();
+  return fetch(endpoint, {
+    method, body, headers: {Authorization: 'Bearer ' + token},
+    redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000)
+  });
+}
+
 async function privatePhoto(path) {
-  const image = await getBlob(ref(storage, path), 1500000);
+  const response = config.orderPhotosUrl ? await requestOrderPhoto(path, 'GET') : null;
+  if (response && !response.ok && response.status !== 404) throw Error('ფოტო მიუწვდომელია.');
+  const image = response?.ok ? await response.blob() : await getBlob(ref(storage, path), 1500000);
   const url = URL.createObjectURL(image);
 
   blobUrls.add(url);
@@ -355,7 +370,10 @@ async function removeOrder(id) {
   for (const item of items.docs) {
     for (const path of item.data().photos) {
       try {
-        await deleteObject(ref(storage, path));
+        const response = config.orderPhotosUrl ? await requestOrderPhoto(path, 'DELETE') : null;
+        if (response?.ok) continue;
+        if (response && response.status !== 404) throw Error('ფოტო ვერ წაიშალა.');
+        if (config.storageEnabled || !config.orderPhotosUrl) await deleteObject(ref(storage, path));
       } catch (error) {
         if (error.code !== 'storage/object-not-found')
           throw error;

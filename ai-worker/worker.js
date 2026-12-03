@@ -194,11 +194,11 @@ function storageHeaders(env, extra = {}) {
   };
 }
 
-async function boundedForm(request) {
+async function boundedForm(request, maxFileSize = MAX_FILE_SIZE) {
   if (!request.headers.get("Content-Type")?.startsWith("multipart/form-data;")) {
     throw new Error("MULTIPART_REQUIRED");
   }
-  const maximum = MAX_FILE_SIZE + 16384;
+  const maximum = maxFileSize + 16384;
   if (Number(request.headers.get("Content-Length")) > maximum) {
     throw new Error("FILE_TOO_LARGE");
   }
@@ -380,6 +380,105 @@ async function files(request, env) {
   });
 }
 
+const ORDER_PHOTO_REPO = "teslamap/garanti-group-order-photos";
+const ORDER_PHOTO_LIMIT = 1500000;
+
+async function orderPhotos(request, env) {
+  if (!["POST", "GET", "DELETE"].includes(request.method)) {
+    return json({error: "METHOD_NOT_ALLOWED"}, 405);
+  }
+
+  const user = await verifyFirebase(request, env);
+  const path = new URL(request.url).searchParams.get("path") || "";
+  const parts = /^orders\/([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9]{20})\/(0|[1-9]|1[0-9])\/([0-2])$/.exec(path);
+  if (!parts) return json({error: "INVALID_FILE_PATH"}, 400);
+  const [, owner, orderId, item] = parts;
+  if (request.method === "POST") {
+    if (owner !== user.uid) throw Error("ACCESS_DENIED");
+    const order = await fetch(
+      "https://firestore.googleapis.com/v1/projects/garanti-group/databases/(default)/documents/orders/" + orderId,
+      {headers: {Authorization: request.headers.get("Authorization")}, redirect: "error", signal: AbortSignal.timeout(10000)}
+    );
+    if ([401, 403, 404].includes(order.status)) throw Error("ACCESS_DENIED");
+    if (!order.ok) throw Error("AUTH_SERVICE_UNAVAILABLE");
+    const {fields} = await order.json();
+    if (fields?.ownerUid?.stringValue !== owner || fields.status?.stringValue !== "მზადდება"
+      || !(Number(item) < Number(fields.itemCount?.integerValue))) throw Error("ACCESS_DENIED");
+  } else {
+    requireAdmin(user);
+  }
+
+  const token = env.ORDER_PHOTOS_GITHUB_TOKEN?.trim();
+  if (!token) return json({error: "ORDER_PHOTOS_NOT_CONFIGURED"}, 503);
+  const github = "https://api.github.com/repos/" + ORDER_PHOTO_REPO;
+  const headers = {Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "User-Agent": "Garanti-Order-Photos"};
+  const githubFetch = (url, options = {}) => fetch(url, {
+    ...options, headers: {...headers, ...options.headers}, redirect: "error", signal: AbortSignal.timeout(20000)
+  });
+  const repository = await githubFetch(github);
+  if (!repository.ok || (await repository.json()).private !== true) {
+    return json({error: "PRIVATE_ORDER_REPOSITORY_UNAVAILABLE"}, 503);
+  }
+  const url = github + "/contents/" + path;
+  const githubWrite = (method, body) => githubFetch(url, {
+    method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+  });
+
+  if (request.method === "POST") {
+    const file = (await boundedForm(request, ORDER_PHOTO_LIMIT)).get("file");
+    if (!(file instanceof File) || !TYPES[file.type] || !file.size || file.size > ORDER_PHOTO_LIMIT) {
+      return json({error: "INVALID_FILE"}, 400);
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (orderImageType(bytes) !== file.type) return json({error: "INVALID_FILE"}, 400);
+
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 8192) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    }
+    const content = btoa(binary);
+    const response = await githubWrite("PUT", {message: "Store private order photo", content});
+    if (response.status === 201) return json({ok: true}, 201);
+    if ([409, 422].includes(response.status)) {
+      const existing = await githubFetch(url, {headers: {Accept: "application/vnd.github.raw+json"}});
+      if (existing.ok) {
+        const previous = new Uint8Array(await existing.arrayBuffer());
+        if (previous.length === bytes.length && bytes.every((value, index) => value === previous[index])) {
+          return json({ok: true});
+        }
+      }
+      return json({error: "ORDER_PHOTO_CONFLICT"}, 409);
+    }
+    return json({error: "ORDER_PHOTO_UPLOAD_FAILED"}, 502);
+  }
+
+  const response = await githubFetch(url, request.method === "GET"
+    ? {headers: {Accept: "application/vnd.github.raw+json"}} : {});
+  if (response.status === 404) return json({error: "FILE_NOT_FOUND"}, 404);
+  if (!response.ok) return json({error: "ORDER_PHOTO_UNAVAILABLE"}, 502);
+  if (request.method === "DELETE") {
+    const {sha} = await response.json();
+    if (!/^[a-f0-9]{40}$/.test(sha)) return json({error: "ORDER_PHOTO_UNAVAILABLE"}, 502);
+    const result = await githubWrite("DELETE", {message: "Remove private order photo", sha});
+    return result.ok ? json({ok: true}) : json({error: "ORDER_PHOTO_DELETE_FAILED"}, 502);
+  }
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const type = orderImageType(bytes);
+  if (!type || bytes.length > ORDER_PHOTO_LIMIT) return json({error: "INVALID_FILE"}, 502);
+  return new Response(bytes, {headers: {
+    ...corsHeaders(), "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"
+  }});
+}
+
+function orderImageType(bytes) {
+  if (bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
+  if (bytes.length >= 8 && [137,80,78,71,13,10,26,10].every((v,i) => bytes[i] === v)) return "image/png";
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.subarray(0,4)) === "RIFF"
+    && String.fromCharCode(...bytes.subarray(8,12)) === "WEBP") return "image/webp";
+  return "";
+}
+
 async function chat(request, env) {
   if (!env.AI) {
     return json({
@@ -547,6 +646,7 @@ export default {
         storageConfigured: storageConfigured(env),
         projectImageProvider: 'github',
         projectImagesConfigured: githubImagesConfigured(env),
+        orderPhotosConfigured: Boolean(env.ORDER_PHOTOS_GITHUB_TOKEN?.trim()),
         inquiriesConfigured: Boolean(env.INQUIRIES),
         release: 'github-project-images-20261027',
         firebaseProjectId: "garanti-group",
@@ -558,6 +658,7 @@ export default {
     try {
       if(url.pathname==='/api/catalog'&&request.method==='GET')return json({profiles:[],ready:false,aiReady:!!env.AI});
       if(url.pathname==='/api/inquiries')return await inquiries(request,env);
+      if(url.pathname==='/api/order-photos')return await orderPhotos(request,env);
       if (url.pathname === "/api/chat") {
         if (request.method !== "POST") {
           return json({ error: "Method not allowed" }, 405);

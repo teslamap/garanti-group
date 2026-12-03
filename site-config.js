@@ -3,6 +3,7 @@ window.GG_CONFIG = {
   apiBase: '',
   projectUploadUrl: 'https://garanti-group-ai.suloanani1.workers.dev/api/upload',
   storageEnabled: false,
+  orderPhotosUrl: 'https://garanti-group-ai.suloanani1.workers.dev/api/order-photos',
   firebase: {
     apiKey: 'AIzaSyAuv6WtXw8SH0BX1Gxv9hW8kv0QhFqqYks',
     authDomain: 'garanti-group.firebaseapp.com',
