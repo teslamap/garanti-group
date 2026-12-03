@@ -63,6 +63,7 @@ test('wizard keeps confirmation visible even if the dialog was closed during sen
   const controls = {}, status = {}, heading = {}, subtitle = {}, fields = [{}];
   const visibility = new Map();
   const run = vm.runInNewContext('(function(){'+render+'})', {
+    step:5, localizeForm:()=>{}, t:text=>text,
     completed:true, contact:{}, consent:{}, note:{}, form:{}, items:{}, controls, status, heading, subtitle,
     q:()=>({}), all:()=>fields, setVisibility:(element, visible)=>visibility.set(element,visible)
   });

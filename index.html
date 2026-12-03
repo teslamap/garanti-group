@@ -462,6 +462,10 @@ body.gg-wizard-open #gg-chat-toggle,body.gg-wizard-open #gg-chat-panel{display:n
 #order.gg-wizard-modal>.wrap::after{content:"სანდო\A ხარისხი\A თანამედროვე\A სისტემებისთვის";white-space:pre;position:absolute;z-index:1;left:16px;bottom:79px;color:#d0d9dc;font-size:17px;line-height:1.42;font-weight:600;text-shadow:0 2px 12px #000}
 #order.gg-wizard-modal>.wrap>.kicker,#order.gg-wizard-modal>.wrap>h2,#order.gg-wizard-modal>.wrap>p.gg-note:not(#connection-note){display:none!important}
 #order.gg-wizard-modal .gg-wizard-close{z-index:5;left:12px;right:auto;top:13px;width:32px;height:32px;background:#081923b8;border-color:#47606d;font-size:21px}
+#order.gg-wizard-modal .gg-wizard-language{display:flex;justify-content:flex-end;margin:0 0 12px}
+#order.gg-wizard-modal .gg-wizard-language select{background:#0d202c;color:var(--wiz-text);border:1px solid #47606d;border-radius:8px;padding:6px 10px;font:inherit}
+#order.gg-wizard-modal[lang="en"]>.wrap::after{content:"Reliable\A quality for\A modern\A systems"}
+#order.gg-wizard-modal[lang="ru"]>.wrap::after{content:"Качество\A для\A современных\A систем"}
 #order.gg-wizard-modal .gg-wizard-progress{height:auto;display:grid;grid-template-columns:46px minmax(70px,1fr) auto;align-items:center;gap:16px;overflow:visible;margin:0 0 22px;padding:0;background:transparent;border-radius:0}
 #order.gg-wizard-modal .gg-wizard-stepbadge{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#f3d18a,#c99e55);color:#13202a;font-size:15px;font-weight:800;box-shadow:0 0 0 3px #e8c98024}
 #order.gg-wizard-modal .gg-wizard-track{height:18px;position:relative;display:flex;align-items:center;justify-content:space-between}
@@ -501,6 +505,7 @@ body.gg-wizard-open #gg-chat-toggle,body.gg-wizard-open #gg-chat-panel{display:n
  #order.gg-wizard-modal>.wrap::before{inset:0 0 auto;height:122px;width:auto;border-radius:0;background-position:center 45%}
  #order.gg-wizard-modal>.wrap::after{display:none}
  #order.gg-wizard-modal .gg-wizard-close{top:14px;left:auto;right:14px}
+ #order.gg-wizard-modal .gg-wizard-language{margin-right:42px}
  #order.gg-wizard-modal .gg-wizard-stepname{display:none}
  #order.gg-wizard-modal .gg-wizard-progress{grid-template-columns:42px minmax(45px,1fr);gap:10px;margin-bottom:16px}
  #order.gg-wizard-modal .gg-wizard-stepbadge{width:42px;height:42px;font-size:13px}
@@ -516,6 +521,71 @@ body.gg-wizard-open #gg-chat-toggle,body.gg-wizard-open #gg-chat-panel{display:n
 <script id="gg-wizard-integration">
 (()=>{let ready=false,step=0,selected=0,sending=false,completed=false;
 const q=(s,p=document)=>p.querySelector(s),all=(s,p=document)=>[...p.querySelectorAll(s)];
+const translations=new Map([
+ ['ენა','Language','Язык'],
+ ['შეკვეთის კონფიგურატორი','Order configurator','Конфигуратор заказа'],
+ ['დახურვა','Close','Закрыть'],
+ ['← უკან','← Back','← Назад'],
+ ['შემდეგი →','Next →','Далее →'],
+ ['შეკვეთის გაგზავნა ✓','Send order ✓','Отправить заказ ✓'],
+ ['იგზავნება…','Sending…','Отправка…'],
+ ['შეკვეთის დაწყება ↗','Start an order ↗','Оформить заказ ↗'],
+ ['კონსტრუქციის ტიპი','Construction type','Тип конструкции'],
+ ['კონსტრუქციის შერჩევა','Choose a construction','Выбор конструкции'],
+ ['აირჩიეთ კონსტრუქციის ტიპი','Choose the construction type','Выберите тип конструкции'],
+ ['აირჩიეთ თქვენთვის სასურველი ტიპი','Select the type you need','Выберите подходящий вариант'],
+ ['მიუთითეთ ზომები და რაოდენობა','Enter dimensions and quantity','Укажите размеры и количество'],
+ ['მიუთითეთ ზომები მილიმეტრებში','Enter the dimensions in millimetres','Укажите размеры в миллиметрах'],
+ ['მასალა და დამატებითი დეტალები','Material and additional details','Материал и дополнительные сведения'],
+ ['ფოტოები ან ესკიზები','Photos or sketches','Фотографии или эскизы'],
+ ['კიდევ ერთი კონსტრუქცია?','Add another construction?','Добавить ещё одну конструкцию?'],
+ ['საკონტაქტო ინფორმაცია','Contact information','Контактная информация'],
+ ['გააგრძელეთ შეკვეთის დეტალების შევსება','Continue filling in your order details','Продолжите заполнять данные заказа'],
+ ['შეკვეთის კონსტრუქციები','Items in your order','Конструкции в заказе'],
+ ['გსურთ კიდევ ერთი კონსტრუქციის დამატება?','Would you like to add another construction?','Хотите добавить ещё одну конструкцию?'],
+ ['＋ დიახ, დამატება','＋ Yes, add another','＋ Да, добавить'],
+ ['არა, დასრულება →','No, continue →','Нет, продолжить →'],
+ ['მმ','mm','мм'],
+ ['ცალი','pcs','шт.'],
+ ['სახელი, გვარი: *','First and last name: *','Имя, фамилия: *'],
+ ['ტელეფონი *','Phone *','Телефон *'],
+ ['ქალაქი / მისამართი','City / address','Город / адрес'],
+ ['დამატებითი ინფორმაცია','Additional information','Дополнительная информация'],
+ ['ვეთანხმები საკონტაქტო ინფორმაციისა და ფოტოების დამუშავებას მხოლოდ შეთავაზების მოსამზადებლად. ნუ ატვირთავთ პირად დოკუმენტებს.','I agree to the use of my contact details and photos solely to prepare a quote. Please do not upload personal documents.','Я согласен на обработку контактных данных и фотографий только для подготовки предложения. Не загружайте личные документы.'],
+ ['ტიპი','Type','Тип'],
+ ['მასალა','Material','Материал'],
+ ['სიგანე (მმ) *','Width (mm) *','Ширина (мм) *'],
+ ['სიმაღლე (მმ) *','Height (mm) *','Высота (мм) *'],
+ ['რაოდენობა *','Quantity *','Количество *'],
+ ['ფოტოები (3-მდე, თითო 1.5 MB)','Photos (up to 3, 1.5 MB each)','Фотографии (до 3, по 1,5 МБ)'],
+ ['ფერი / მინა / გაღების ტიპი / მონტაჟი','Colour / glass / opening type / installation','Цвет / стекло / тип открывания / монтаж'],
+ ['კონსტრუქციის წაშლა','Remove construction','Удалить конструкцию'],
+ ['კარ-ფანჯარა','Doors and windows','Двери и окна'],
+ ['მინის მოაჯირი','Glass railing','Стеклянное ограждение'],
+ ['საშხაპე კაბინა','Shower enclosure','Душевая кабина'],
+ ['მინის ფასადი','Glass façade','Стеклянный фасад'],
+ ['მინის ტიხარი','Glass partition','Стеклянная перегородка'],
+ ['სხვა','Other','Другое'],
+ ['ფანჯარა','Window','Окно'],
+ ['კარი','Door','Дверь'],
+ ['ვიტრაჟი','Glazed façade','Витраж'],
+ ['მოაჯირი','Railing','Ограждение'],
+ ['ალუმინი','Aluminium','Алюминий'],
+ ['მინა','Glass','Стекло'],
+ ['ატვირთული ფოტო','Uploaded photo','Загруженная фотография'],
+ ['შეკვეთა შეინახება Firebase-ში. ფოტოები დაცულად აიტვირთება.','Your order will be saved in Firebase. Photos will be uploaded securely.','Заказ будет сохранён в Firebase. Фотографии будут загружены безопасно.'],
+ ['შეკვეთა შეინახება Firebase-ში. ფოტოების ონლაინ ატვირთვა ჯერ გამორთულია; ტექსტური შეკვეთის გაგზავნა შეგიძლიათ.','Your order will be saved in Firebase. Photo uploads are currently disabled. You can submit a text-only order.','Заказ будет сохранён в Firebase. Загрузка фотографий пока отключена. Заказ можно отправить без фотографий.'],
+ ['განაცხადი გაიგზავნება კომპანიის სერვერზე.','Your request will be sent to the company server.','Заявка будет отправлена на сервер компании.'],
+ ['ონლაინ გაგზავნა ჯერ არ არის გააქტიურებული. შეავსეთ და ჩამოტვირთეთ განაცხადი, შემდეგ დაუკავშირდით კომპანიას: 598 14 38 38.','Online submission is unavailable. Complete and download your request, then call 598 14 38 38.','Отправка онлайн недоступна. Заполните и скачайте заявку, затем позвоните по номеру 598 14 38 38.'],
+ ['განაცხადის ჩამოტვირთვა','Download request','Скачать заявку'],
+ ['შეკვეთა მიღებულია','Order received','Заказ принят'],
+ ['თქვენი მოთხოვნა გაიგზავნა. ჩვენი გუნდი დაგიკავშირდებათ.','Your request has been sent. Our team will contact you.','Ваша заявка отправлена. Наша команда свяжется с вами.'],
+ ['განაცხადი მიღებულია. ნომერი: ','Request received. Reference: ','Заявка принята. Номер: '],
+ ['მაქსიმუმ 3 ფოტო','Maximum 3 photos','Не более 3 фотографий'],
+ ['ფოტო: JPG, PNG ან WebP, მაქსიმუმ 1.5 MB','Use JPG, PNG or WebP, up to 1.5 MB per photo','Форматы JPG, PNG или WebP, до 1,5 МБ на фото'],
+ ['ფოტო ვერ წაიკითხა','Could not read the photo','Не удалось прочитать фотографию'],
+ ['კავშირის შეცდომა','Connection error','Ошибка соединения'],
+].map(([ka,en,ru])=>[ka,{en,ru}]));
 function init(){
 const root=q('#order'),form=q('#order-form'),items=q('#items');
 if(ready||!root||!form||!items)return;ready=true;
@@ -527,6 +597,65 @@ const controls=document.createElement('div');controls.className='gg-wizard-contr
 const back=q('.gg-back',controls),next=q('.gg-next',controls);
 const contact=q('.gg-fields',form),consent=q('.gg-consent',form),note=q('#connection-note',form),status=q('#order-status',form);
 const labels=()=>all('.gg-fields>label',items.children[selected]);
+const languageRow=document.createElement('div');
+languageRow.className='gg-wizard-language';
+languageRow.innerHTML='<select id="gg-wizard-lang"><option value="ka" lang="ka">ქართული</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>';
+progress.before(languageRow);
+const languageSelect=q('select',languageRow);
+let language='ka';
+try{language=localStorage.getItem('gg-wizard-language')||'ka'}catch{}
+if(!['ka','ru','en'].includes(language))language='ka';
+languageSelect.value=language;
+const t=source=>translations.get(source)?.[language]??source;
+const localizedText=new WeakMap();
+function localizeText(node,source=node.textContent){
+ const previous=localizedText.get(node);
+ if(previous?.display===source)source=previous.source;
+ const prefix='განაცხადი მიღებულია. ნომერი: ';
+ const display=source.startsWith(prefix)?t(prefix)+source.slice(prefix.length):t(source);
+ localizedText.set(node,{source,display});
+ if(node.textContent!==display)node.textContent=display;
+}
+const nameLabel=q('input[name="name"]',contact).parentElement;
+nameLabel.firstChild.textContent='სახელი, გვარი: *';
+function localizeForm(){
+ root.lang=language;
+ root.setAttribute('aria-label',t('შეკვეთის კონფიგურატორი'));
+ close.setAttribute('aria-label',t('დახურვა'));
+ languageSelect.setAttribute('aria-label',t('ენა'));
+ back.textContent=t('← უკან');
+ launchers.forEach(button=>{
+  button.textContent=t('შეკვეთის დაწყება ↗');
+  button.lang=language;
+ });
+ all('.gg-fields>label,.gg-consent',form).forEach(label=>{
+  const labelText=[...label.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);
+  if(labelText)localizeText(labelText);
+ });
+ all('#items select option',form).forEach(option=>{
+  if(!option.hasAttribute('value'))option.value=option.textContent;
+  option.textContent=t(option.value);
+ });
+ all('.gg-type-choices',form).forEach(group=>{
+  group.setAttribute('aria-label',t('კონსტრუქციის ტიპი'));
+  all('.gg-type-choice',group).forEach(button=>{q('.gg-type-label',button).textContent=t(button.dataset.value)});
+ });
+ all('.gg-item>button,#download-order',form).forEach(button=>localizeText(button));
+ all('.gg-preview img',form).forEach(img=>{img.alt=t('ატვირთული ფოტო')});
+ localizeText(note);
+ localizeText(status);
+}
+languageSelect.addEventListener('change',()=>{
+ language=languageSelect.value;
+ try{localStorage.setItem('gg-wizard-language',language)}catch{}
+ render();
+});
+new MutationObserver(()=>localizeText(status)).observe(status,{childList:true});
+new MutationObserver(records=>{
+ for(const record of records){
+  if(record.target.matches?.('.gg-preview'))all('img',record.target).forEach(img=>{img.alt=t('ატვირთული ფოტო')});
+ }
+}).observe(items,{childList:true,subtree:true});
 function setVisibility(el,visible){if(el){el.classList.toggle('gg-wizard-hidden',!visible);el.hidden=!visible}}
 function mountTypeChoices(field){
  if(!field)return;
@@ -556,21 +685,22 @@ function syncTypeChoices(field){
 }
 const escapeHtml=value=>{const el=document.createElement('span');el.textContent=String(value??'');return el.innerHTML};
 function render(){
-if(completed){[contact,consent,note,q('#gg-wizard-summary',form),controls].forEach(el=>setVisibility(el,false));all('.gg-item',items).forEach(el=>setVisibility(el,false));setVisibility(status,true);heading.textContent='შეკვეთა მიღებულია';subtitle.textContent='თქვენი მოთხოვნა გაიგზავნა. ჩვენი გუნდი დაგიკავშირდებათ.';return}
+if(step===0&&!completed)mountTypeChoices(items.children[selected]);
+localizeForm();
+if(completed){[contact,consent,note,q('#gg-wizard-summary',form),controls].forEach(el=>setVisibility(el,false));all('.gg-item',items).forEach(el=>setVisibility(el,false));setVisibility(status,true);heading.textContent=t('შეკვეთა მიღებულია');subtitle.textContent=t('თქვენი მოთხოვნა გაიგზავნა. ჩვენი გუნდი დაგიკავშირდებათ.');return}
 setVisibility(controls,true);
 const fields=all('.gg-item',items);selected=Math.min(selected,fields.length-1);
 fields.forEach((f,i)=>{setVisibility(f,step<=3&&i===selected);const remove=q('.gg-item > button',f);if(remove)remove.hidden=fields.length<2});
 setVisibility(contact,step===5);setVisibility(consent,step===5);setVisibility(note,step===5);setVisibility(status,step===5);
-if(step===0)mountTypeChoices(fields[selected]);
 const labs=labels();labs.forEach((l,i)=>setVisibility(l,step===0?i===0:step===1?[2,3,4].includes(i):step===2?[1,6].includes(i):step===3?i===5:false));
 let summary=q('#gg-wizard-summary',form);if(!summary){summary=document.createElement('div');summary.id='gg-wizard-summary';items.after(summary)}
 summary.hidden=step!==4&&step!==5;
-if(!summary.hidden)summary.innerHTML='<h3>შეკვეთის კონსტრუქციები</h3>'+fields.map((f,i)=>{const get=n=>q('[name='+n+']',f)?.value||'';return '<div class="gg-wizard-summary-row"><strong>#'+(i+1)+' '+escapeHtml(get('type'))+'</strong><span>'+escapeHtml(get('width'))+' × '+escapeHtml(get('height'))+' მმ · '+escapeHtml(get('quantity'))+' ცალი</span></div>'}).join('')+(step===4?'<p>გსურთ კიდევ ერთი კონსტრუქციის დამატება?</p><div class="gg-wizard-choice-actions"><button type="button" id="gg-wizard-add" class="gg-wizard-launch">＋ დიახ, დამატება</button><button type="button" id="gg-wizard-finish" class="gg-wizard-launch gg-wizard-secondary">არა, დასრულება →</button></div>':'');
+if(!summary.hidden)summary.innerHTML='<h3>'+t('შეკვეთის კონსტრუქციები')+'</h3>'+fields.map((f,i)=>{const get=n=>q('[name='+n+']',f)?.value||'';return '<div class="gg-wizard-summary-row"><strong>#'+(i+1)+' '+escapeHtml(t(get('type')))+'</strong><span>'+escapeHtml(get('width'))+' × '+escapeHtml(get('height'))+' '+t('მმ')+' · '+escapeHtml(get('quantity'))+' '+t('ცალი')+'</span></div>'}).join('')+(step===4?'<p>'+t('გსურთ კიდევ ერთი კონსტრუქციის დამატება?')+'</p><div class="gg-wizard-choice-actions"><button type="button" id="gg-wizard-add" class="gg-wizard-launch">'+t('＋ დიახ, დამატება')+'</button><button type="button" id="gg-wizard-finish" class="gg-wizard-launch gg-wizard-secondary">'+t('არა, დასრულება →')+'</button></div>':'');
 q('#gg-wizard-add',summary)?.addEventListener('click',()=>{q('#add-item').click();selected=items.children.length-1;step=0;render()});
 q('#gg-wizard-finish',summary)?.addEventListener('click',()=>{step=5;render()});
 const names=['აირჩიეთ კონსტრუქციის ტიპი','მიუთითეთ ზომები და რაოდენობა','მასალა და დამატებითი დეტალები','ფოტოები ან ესკიზები','კიდევ ერთი კონსტრუქცია?','საკონტაქტო ინფორმაცია'];
-heading.textContent=names[step];subtitle.textContent=step===0?'აირჩიეთ თქვენთვის სასურველი ტიპი':step===1?'მიუთითეთ ზომები მილიმეტრებში':'გააგრძელეთ შეკვეთის დეტალების შევსება';q('#gg-wizard-counter').textContent=(step+1)+'/6';q('.gg-wizard-stepbadge',root).textContent=(step+1)+'/6';q('.gg-wizard-stepname',root).textContent=step===0?'კონსტრუქციის შერჩევა':names[step];q('.gg-wizard-fill',root).style.width=((step+1)/6*100)+'%';all('.gg-wizard-track i',root).forEach((mark,i)=>mark.classList.toggle('active',i<=step));
-back.disabled=sending||step===0;next.disabled=sending;next.hidden=step===4;next.textContent=sending?'იგზავნება…':step===5?'შეკვეთის გაგზავნა ✓':'შემდეგი →';
+heading.textContent=t(names[step]);subtitle.textContent=t(step===0?'აირჩიეთ თქვენთვის სასურველი ტიპი':step===1?'მიუთითეთ ზომები მილიმეტრებში':'გააგრძელეთ შეკვეთის დეტალების შევსება');q('#gg-wizard-counter').textContent=(step+1)+'/6';q('.gg-wizard-stepbadge',root).textContent=(step+1)+'/6';q('.gg-wizard-stepname',root).textContent=t(step===0?'კონსტრუქციის შერჩევა':names[step]);q('.gg-wizard-fill',root).style.width=((step+1)/6*100)+'%';all('.gg-wizard-track i',root).forEach((mark,i)=>mark.classList.toggle('active',i<=step));
+back.disabled=sending||step===0;next.disabled=sending;next.hidden=step===4;next.textContent=t(sending?'იგზავნება…':step===5?'შეკვეთის გაგზავნა ✓':'შემდეგი →');
 }
 function open(e){e?.preventDefault();if(!sending){if(completed){completed=false;status.textContent=''}step=0;selected=0}root.scrollTop=0;wrap.scrollTop=0;root.classList.add('gg-open');document.body.classList.add('gg-wizard-open');document.body.style.overflow='hidden';render();requestAnimationFrame(()=>{root.scrollTop=0;wrap.scrollTop=0});close.focus()}
 function shut(){root.classList.remove('gg-open');document.body.classList.remove('gg-wizard-open');document.body.style.overflow=''}
@@ -586,7 +716,9 @@ step++;render()};
 all('a[href="#order"]').forEach(a=>a.addEventListener('click',open));
 const launcher=document.createElement('button');launcher.className='gg-wizard-launch';launcher.type='button';launcher.textContent='შეკვეთის დაწყება ↗';launcher.onclick=open;
 const hero=q('.hero .actions');if(hero)hero.append(launcher);else q('main')?.prepend(launcher);
-const contactArea=q('#contact .contact-actions');if(contactArea){const b=launcher.cloneNode(true);b.onclick=open;contactArea.append(b)}
+const launchers=[launcher];
+const contactArea=q('#contact .contact-actions');if(contactArea){const b=launcher.cloneNode(true);b.onclick=open;contactArea.append(b);launchers.push(b)}
+localizeForm();
 form.addEventListener('gg-order-state',e=>{sending=e.detail==='sending';if(e.detail==='success')completed=true;form.setAttribute('aria-busy',String(sending));render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()});else{const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()}
