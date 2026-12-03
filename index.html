@@ -619,6 +619,7 @@ const translations=new Map([
  ['განაცხადი გაიგზავნება კომპანიის სერვერზე.','Your request will be sent to the company server.','Заявка будет отправлена на сервер компании.'],
  ['ონლაინ გაგზავნა ჯერ არ არის გააქტიურებული. შეავსეთ და ჩამოტვირთეთ განაცხადი, შემდეგ დაუკავშირდით კომპანიას: 598 14 38 38.','Online submission is unavailable. Complete and download your request, then call 598 14 38 38.','Отправка онлайн недоступна. Заполните и скачайте заявку, затем позвоните по номеру 598 14 38 38.'],
  ['განაცხადის ჩამოტვირთვა','Download request','Скачать заявку'],
+ ['ფოტოების ატვირთვა დროებით მიუწვდომელია. ტექსტური შეკვეთის გასაგზავნად დააჭირეთ „შემდეგი“.','Photo uploads are currently unavailable. Select Next to continue with a text-only order.','Загрузка фотографий временно недоступна. Нажмите «Далее», чтобы продолжить оформление заказа без фотографий.'],
  ['შეკვეთა მიღებულია','Order received','Заказ принят'],
  ['თქვენი მოთხოვნა გაიგზავნა. ჩვენი გუნდი დაგიკავშირდებათ.','Your request has been sent. Our team will contact you.','Ваша заявка отправлена. Наша команда свяжется с вами.'],
  ['განაცხადი მიღებულია. ნომერი: ','Request received. Reference: ','Заявка принята. Номер: '],
@@ -831,6 +832,14 @@ const controls=document.createElement('div');controls.className='gg-wizard-contr
 const back=q('.gg-back',controls),next=q('.gg-next',controls);
 const contact=q('.gg-fields',form),consent=q('.gg-consent',form),note=q('#connection-note',form),status=q('#order-status',form);
 const labels=()=>all('.gg-fields>label',items.children[selected]);
+const orderConfig=window.GG_CONFIG;
+const photosAvailable=!orderConfig?.firebase||orderConfig.storageEnabled;
+const photoNotice=document.createElement('p');
+photoNotice.className='gg-note';
+photoNotice.hidden=true;
+items.after(photoNotice);
+q('input[name="phone"]',contact).pattern=String.raw`[+]?[0-9 \(\)\-]{7,25}`;
+
 const localizedText=new WeakMap();
 function localizeText(node,source=node.textContent){
  const previous=localizedText.get(node);
@@ -909,9 +918,16 @@ localizeForm();
 if(completed){[contact,consent,note,q('#gg-wizard-summary',form),controls].forEach(el=>setVisibility(el,false));all('.gg-item',items).forEach(el=>setVisibility(el,false));setVisibility(status,true);heading.textContent=t('შეკვეთა მიღებულია');subtitle.textContent=t('თქვენი მოთხოვნა გაიგზავნა. ჩვენი გუნდი დაგიკავშირდებათ.');return}
 setVisibility(controls,true);
 const fields=all('.gg-item',items);selected=Math.min(selected,fields.length-1);
-fields.forEach((f,i)=>{setVisibility(f,step<=3&&i===selected);const remove=q('.gg-item > button',f);if(remove)remove.hidden=fields.length<2});
+fields.forEach((f,i)=>{
+ setVisibility(f,step<=3&&i===selected);
+ q('input[name="photos"]',f).disabled=!photosAvailable;
+ const remove=q('.gg-item > button',f);
+ if(remove)remove.hidden=fields.length<2;
+});
+setVisibility(photoNotice,step===3&&!photosAvailable);
+photoNotice.textContent=t('ფოტოების ატვირთვა დროებით მიუწვდომელია. ტექსტური შეკვეთის გასაგზავნად დააჭირეთ „შემდეგი“.');
 setVisibility(contact,step===5);setVisibility(consent,step===5);setVisibility(note,step===5);setVisibility(status,step===5);
-const labs=labels();labs.forEach((l,i)=>setVisibility(l,step===0?i===0:step===1?[2,3,4].includes(i):step===2?[1,6].includes(i):step===3?i===5:false));
+const labs=labels();labs.forEach((l,i)=>setVisibility(l,step===0?i===0:step===1?[2,3,4].includes(i):step===2?[1,6].includes(i):step===3?photosAvailable&&i===5:false));
 let summary=q('#gg-wizard-summary',form);if(!summary){summary=document.createElement('div');summary.id='gg-wizard-summary';items.after(summary)}
 summary.hidden=step!==4&&step!==5;
 if(!summary.hidden)summary.innerHTML='<h3>'+t('შეკვეთის კონსტრუქციები')+'</h3>'+fields.map((f,i)=>{const get=n=>q('[name='+n+']',f)?.value||'';return '<div class="gg-wizard-summary-row"><strong>#'+(i+1)+' '+escapeHtml(t(get('type')))+'</strong><span>'+escapeHtml(get('width'))+' × '+escapeHtml(get('height'))+' '+t('მმ')+' · '+escapeHtml(get('quantity'))+' '+t('ცალი')+'</span></div>'}).join('')+(step===4?'<p>'+t('გსურთ კიდევ ერთი კონსტრუქციის დამატება?')+'</p><div class="gg-wizard-choice-actions"><button type="button" id="gg-wizard-add" class="gg-wizard-launch">'+t('＋ დიახ, დამატება')+'</button><button type="button" id="gg-wizard-finish" class="gg-wizard-launch gg-wizard-secondary">'+t('არა, დასრულება →')+'</button></div>':'');
@@ -930,7 +946,12 @@ if(sending||completed)return;
 const f=items.children[selected];
 if(step===0&&!q('[name=type]',f).value)return;
 if(step===1){for(const name of ['width','height','quantity']){const el=q('[name='+name+']',f);if(!el.reportValidity())return}}
-if(step===5){const submit=q('[type=submit]',form);form.requestSubmit(submit);return}
+if(step===5){
+ const submit=q('[type=submit]',form);
+ status.textContent='';
+ form.requestSubmit(submit);
+ return;
+}
 step++;render()};
 all('a[href="#order"]').forEach(a=>a.addEventListener('click',open));
 const launcher=document.createElement('button');launcher.className='gg-wizard-launch';launcher.type='button';launcher.textContent='შეკვეთის დაწყება ↗';launcher.onclick=open;
