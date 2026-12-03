@@ -31,7 +31,7 @@ test('pending order blocks repeated submissions and reports success after reset'
   s.resolve({id:'order-123'});
   await first;
   assert.equal(s.resets(), 1);
-  assert.match(s.status.textContent, /order-123/);
+  assert.equal(s.status.textContent, 'განაცხადი მიღებულია.');
   assert.deepEqual(s.states, ['sending','success','idle']);
   assert.equal(s.button.disabled, false);
 });
