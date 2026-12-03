@@ -375,7 +375,15 @@ render();
 
 <body>
 <div class="topline"><div class="wrap"><span>თანამედროვე არქიტექტურული სისტემები</span><span class="top-extra">თბილისი &nbsp;·&nbsp; ბათუმი &nbsp;&nbsp; | &nbsp;&nbsp; <a href="tel:+995598143838">598 14 38 38</a></span></div></div>
-<header><div class="wrap nav"><a class="brand" href="#home"><img class="brand-logo" src="assets/v2-mark.svg" alt="გარანტი ჯგუფის ლოგო"><span>GARANTI<small>GROUP</small></span></a><button class="menu" aria-label="მენიუ" aria-expanded="false" onclick="const n=document.querySelector('.links');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">☰</button><nav class="links"><a href="#home">მთავარი</a><a href="#services">მომსახურება</a><a href="#about">ჩვენ შესახებ</a><a href="#projects">პროექტები</a><a href="#contact">კონტაქტი</a><a class="nav-cta" href="#contact">მოგვწერეთ ↗</a></nav></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home"><img class="brand-logo" src="assets/v2-mark.svg" alt="გარანტი ჯგუფის ლოგო"><span>GARANTI<small>GROUP</small></span></a><button class="menu" aria-label="მენიუ" aria-expanded="false" onclick="const n=document.querySelector('.links');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">☰</button><nav class="links"><a href="#home">მთავარი</a><a href="#services">მომსახურება</a><a href="#about">ჩვენ შესახებ</a><a href="#projects">პროექტები</a><a href="#contact">კონტაქტი</a><a class="nav-cta" href="#contact">მოგვწერეთ ↗</a></nav>
+<details id="site-language" class="site-language">
+  <summary aria-label="ენა"><span class="site-flag" data-flag="ka" aria-hidden="true"><small>✚ ✚<br>✚ ✚</small></span><span id="current-language" lang="ka">ქართული</span><span class="language-chevron" aria-hidden="true"></span></summary>
+  <div class="language-options">
+    <button type="button" data-language="ka" lang="ka" aria-pressed="true"><span class="site-flag" data-flag="ka" aria-hidden="true"><small>✚ ✚<br>✚ ✚</small></span>ქართული</button>
+    <button type="button" data-language="ru" lang="ru" aria-pressed="false"><span class="site-flag" data-flag="ru" aria-hidden="true"></span>Русский</button>
+    <button type="button" data-language="en" lang="en" aria-pressed="false"><span class="site-flag" data-flag="en" aria-hidden="true"></span>English</button>
+  </div>
+</details></div></header>
 <main>
 <section class="hero" id="home"><div class="wrap hero-content"><div class="eyebrow" data-cms-key="v2-eyebrow">ALUMINIUM | GLASS | METALPLASTIC</div><h1 data-cms-key="v2-headline">სივრცე, რომელიც<br>შენს <span>ხედვას ასახავს</span></h1><p>ალუმინის, მინისა და მეტალოპლასტმასის კონსტრუქციები — თანამედროვე არქიტექტურისთვის შექმნილი გადაწყვეტილებები.</p><div class="actions"><a class="btn btn-gold" data-cms-key="v2-order-label" data-cms-link="v2-order-link" href="#order">შეკვეთა <span>→</span></a><a class="btn btn-outline" data-cms-key="v2-projects-label" href="#projects">პროექტები</a></div></div><div class="hero-note">GARANTI GROUP&nbsp; — &nbsp;ARCHITECTURAL SYSTEMS</div></section>
 <div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>18K+</strong><span>გამომწერი Facebook-ზე</span></div><div class="stat"><strong>2</strong><span>ქალაქი — თბილისი და ბათუმი</span></div><div class="stat"><strong>100%</strong><span>რეკომენდაცია · 6 შეფასება</span></div><div class="stat"><strong>360°</strong><span>გადაწყვეტილება თქვენი სივრცისთვის</span></div></div></div>
@@ -462,8 +470,42 @@ body.gg-wizard-open #gg-chat-toggle,body.gg-wizard-open #gg-chat-panel{display:n
 #order.gg-wizard-modal>.wrap::after{content:"სანდო\A ხარისხი\A თანამედროვე\A სისტემებისთვის";white-space:pre;position:absolute;z-index:1;left:16px;bottom:79px;color:#d0d9dc;font-size:17px;line-height:1.42;font-weight:600;text-shadow:0 2px 12px #000}
 #order.gg-wizard-modal>.wrap>.kicker,#order.gg-wizard-modal>.wrap>h2,#order.gg-wizard-modal>.wrap>p.gg-note:not(#connection-note){display:none!important}
 #order.gg-wizard-modal .gg-wizard-close{z-index:5;left:12px;right:auto;top:13px;width:32px;height:32px;background:#081923b8;border-color:#47606d;font-size:21px}
-#order.gg-wizard-modal .gg-wizard-language{display:flex;justify-content:flex-end;margin:0 0 12px}
-#order.gg-wizard-modal .gg-wizard-language select{background:#0d202c;color:var(--wiz-text);border:1px solid #47606d;border-radius:8px;padding:6px 10px;font:inherit}
+header .nav{gap:clamp(10px,1.5vw,24px)}
+header .links{min-width:0;gap:clamp(12px,2vw,30px)}
+header .links .nav-cta{padding-inline:clamp(12px,1.7vw,28px)}
+.site-language{flex:none;position:relative;color:#f3f5f6;font-size:13px;white-space:nowrap}
+.site-language summary,.site-language button{font:inherit;display:flex;align-items:center;gap:9px;color:inherit;cursor:pointer}
+.site-language summary{list-style:none;padding:10px 11px;border:1px solid #cfbd9a;border-radius:8px;background:#0b161def}
+.site-language summary::-webkit-details-marker{display:none}
+.language-chevron{width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 3px 3px}
+.site-language[open] .language-chevron{transform:rotate(225deg);margin-top:6px}
+.language-options{position:absolute;z-index:2;top:calc(100% + 6px);right:0;min-width:151px;padding:5px;background:#101a23;border:1px solid #52616b;border-radius:9px;box-shadow:0 12px 32px #0006}
+.site-language button{border:0;background:none;width:100%;text-align:left;padding:8px;border-radius:5px;min-height:36px}
+.site-language button:hover,.site-language button:focus-visible{background:#253541}
+.site-language button[aria-pressed="true"]{color:#e4bd7c}
+.site-language button[aria-pressed="true"]::after{content:"✓";margin-left:auto}
+.site-flag{flex:none;width:19px;height:13px;border-radius:2px;overflow:hidden;position:relative;display:grid;place-content:center}
+.site-flag[data-flag="ka"]{background:linear-gradient(90deg,transparent 43%,#da291c 43% 57%,transparent 57%),linear-gradient(transparent 40%,#da291c 40% 60%,transparent 60%),white;color:#da291c}
+.site-flag[data-flag="ka"] small{position:absolute;inset:0;text-align:center;font:5px/6.5px Arial,sans-serif;word-spacing:5px}
+.site-flag[data-flag="ru"]{background:linear-gradient(white 33.33%,#0039a6 33.33% 66.67%,#d52b1e 66.67%)}
+.site-flag[data-flag="en"]{background:linear-gradient(90deg,transparent 43%,#c8102e 43% 57%,transparent 57%),linear-gradient(transparent 38%,#c8102e 38% 62%,transparent 62%),linear-gradient(90deg,transparent 37%,white 37% 63%,transparent 63%),linear-gradient(transparent 30%,white 30% 70%,transparent 70%),linear-gradient(34deg,transparent 43%,white 43% 47%,#c8102e 47% 53%,white 53% 57%,transparent 57%),linear-gradient(-34deg,transparent 43%,white 43% 47%,#c8102e 47% 53%,white 53% 57%,transparent 57%),#012169}
+@media(max-width:1000px) and (min-width:651px){
+ header .links a{font-size:12px}
+ header .links .nav-cta{padding-inline:10px}
+ header .nav{gap:10px}
+ header .brand{min-width:0}
+}
+@media(max-width:790px) and (min-width:651px){header .links .nav-cta{display:none}}
+@media(max-width:650px){
+ header .nav{justify-content:flex-start;gap:9px}
+ header .brand{margin-right:auto}
+ header .brand>span{font-size:clamp(15px,4.4vw,22px)}
+ header .brand small{font-size:clamp(13px,4vw,20px)}
+ header .brand-logo{width:34px}
+ header .menu{width:30px}
+ header .links{gap:0}
+ .site-language summary{padding:8px 7px;font-size:12px}
+}
 #order.gg-wizard-modal[lang="en"]>.wrap::after{content:"Reliable\A quality for\A modern\A systems"}
 #order.gg-wizard-modal[lang="ru"]>.wrap::after{content:"Качество\A для\A современных\A систем"}
 #order.gg-wizard-modal .gg-wizard-progress{height:auto;display:grid;grid-template-columns:46px minmax(70px,1fr) auto;align-items:center;gap:16px;overflow:visible;margin:0 0 22px;padding:0;background:transparent;border-radius:0}
@@ -505,7 +547,6 @@ body.gg-wizard-open #gg-chat-toggle,body.gg-wizard-open #gg-chat-panel{display:n
  #order.gg-wizard-modal>.wrap::before{inset:0 0 auto;height:122px;width:auto;border-radius:0;background-position:center 45%}
  #order.gg-wizard-modal>.wrap::after{display:none}
  #order.gg-wizard-modal .gg-wizard-close{top:14px;left:auto;right:14px}
- #order.gg-wizard-modal .gg-wizard-language{margin-right:42px}
  #order.gg-wizard-modal .gg-wizard-stepname{display:none}
  #order.gg-wizard-modal .gg-wizard-progress{grid-template-columns:42px minmax(45px,1fr);gap:10px;margin-bottom:16px}
  #order.gg-wizard-modal .gg-wizard-stepbadge{width:42px;height:42px;font-size:13px}
@@ -585,7 +626,200 @@ const translations=new Map([
  ['ფოტო: JPG, PNG ან WebP, მაქსიმუმ 1.5 MB','Use JPG, PNG or WebP, up to 1.5 MB per photo','Форматы JPG, PNG или WebP, до 1,5 МБ на фото'],
  ['ფოტო ვერ წაიკითხა','Could not read the photo','Не удалось прочитать фотографию'],
  ['კავშირის შეცდომა','Connection error','Ошибка соединения'],
+ ["თანამედროვე არქიტექტურული სისტემები", "Modern architectural systems", "Современные архитектурные системы"],
+ ["თბილისი", "Tbilisi", "Тбилиси"],
+ ["ბათუმი", "Batumi", "Батуми"],
+ ["თბილისი · ბათუმი", "Tbilisi · Batumi", "Тбилиси · Батуми"],
+ ["გარანტი ჯგუფის ლოგო", "Garanti Group logo", "Логотип Garanti Group"],
+ ["მენიუ", "Menu", "Меню"],
+ ["მთავარი", "Home", "Главная"],
+ ["მომსახურება", "Services", "Услуги"],
+ ["ჩვენ შესახებ", "About us", "О нас"],
+ ["პროექტები", "Projects", "Проекты"],
+ ["კონტაქტი", "Contact", "Контакты"],
+ ["მოგვწერეთ ↗", "Message us ↗", "Напишите нам ↗"],
+ ["შეკვეთა", "Order", "Заказ"],
+ ["შეკვეთა →", "Order →", "Заказ →"],
+ ["მართვა", "Admin", "Управление"],
+ ["სივრცე, რომელიც", "A space that", "Пространство, которое"],
+ ["შენს", "reflects your", "отражает ваше"],
+ ["ხედვას ასახავს", "vision", "видение"],
+ ["სივრცე, რომელიც შენს ხედვას ასახავს", "A space that reflects your vision", "Пространство, которое отражает ваше видение"],
+ ["ალუმინის, მინისა და მეტალოპლასტმასის კონსტრუქციები — თანამედროვე არქიტექტურისთვის შექმნილი გადაწყვეტილებები.", "Aluminium, glass and uPVC systems for modern architecture.", "Алюминиевые, стеклянные и металлопластиковые конструкции для современной архитектуры."],
+ ["ხარისხი დეტალებში", "Quality in every detail", "Качество в деталях"],
+ ["თანამედროვე ტექნოლოგიები", "Modern technology", "Современные технологии"],
+ ["სანდოობა და გარანტია", "Reliability and warranty", "Надёжность и гарантия"],
+ ["პროფესიონალი გუნდი", "Professional team", "Профессиональная команда"],
+ ["გამომწერი Facebook-ზე", "Facebook followers", "Подписчики в Facebook"],
+ ["ქალაქი — თბილისი და ბათუმი", "Cities — Tbilisi and Batumi", "Города — Тбилиси и Батуми"],
+ ["რეკომენდაცია · 6 შეფასება", "Recommended · 6 reviews", "Рекомендуют · 6 отзывов"],
+ ["გადაწყვეტილება თქვენი სივრცისთვის", "Solutions for your space", "Решения для вашего пространства"],
+ ["რას გთავაზობთ", "What we offer", "Что мы предлагаем"],
+ ["სისტემები ყველა", "Systems for every", "Системы для любого"],
+ ["სივრცისთვის", "space", "пространства"],
+ ["სისტემები ყველა სივრცისთვის", "Systems for every space", "Системы для любого пространства"],
+ ["ფუნქციური და ესთეტიკური კონსტრუქციები საცხოვრებელი, კომერციული და საზოგადოებრივი სივრცეებისთვის.", "Functional, attractive systems for residential, commercial and public spaces.", "Функциональные и эстетичные конструкции для жилых, коммерческих и общественных пространств."],
+ ["ალუმინის კარ-ფანჯარა", "Aluminium windows and doors", "Алюминиевые окна и двери"],
+ ["თანამედროვე პროფილები და ინდივიდუალურ არქიტექტურაზე მორგებული გადაწყვეტილებები.", "Modern profiles and solutions tailored to your building.", "Современные профили и решения под архитектуру вашего здания."],
+ ["მინის კონსტრუქციები", "Glass systems", "Стеклянные конструкции"],
+ ["მინის ტიხრები, კარები და დიდი მინის ზედაპირები ღია და ნათელი გარემოსთვის.", "Glass partitions, doors and large glazed surfaces for open, bright interiors.", "Стеклянные перегородки, двери и большие остеклённые поверхности для светлых пространств."],
+ ["მეტალოპლასტმასის სისტემები", "uPVC systems", "Металлопластиковые системы"],
+ ["მეტალოპლასტმასის კარ-ფანჯარა", "uPVC windows and doors", "Металлопластиковые окна и двери"],
+ ["კარ-ფანჯრის პრაქტიკული სისტემები საცხოვრებელი და კომერციული ობიექტებისთვის.", "Practical window and door systems for residential and commercial properties.", "Практичные оконные и дверные системы для жилых и коммерческих объектов."],
+ ["ფასადები და ატრიუმები", "Façades and atriums", "Фасады и атриумы"],
+ ["საფასადე და კარფანჯრის სისტემები, მინისა და ალუმინის არქიტექტურული გადაწყვეტები.", "Façade, window and door systems in glass and aluminium.", "Фасадные, оконные и дверные системы из стекла и алюминия."],
+ ["ჟალუზები და ფარდა-სისტემები", "Blinds and shading systems", "Жалюзи и солнцезащитные системы"],
+ ["გარე დამცავი ჟალუზები და ვერტიკალური ფარდა-ჟალუზები კომფორტისა და პრივატულობისთვის.", "Exterior protective shutters and vertical blinds for comfort and privacy.", "Наружные защитные рольставни и вертикальные жалюзи для комфорта и приватности."],
+ ["მინის მოაჯირები", "Glass railings", "Стеклянные ограждения"],
+ ["მსუბუქი ვიზუალის მინისა და ალუმინის მოაჯირები აივნებისა და კიბეებისთვის.", "Slim glass and aluminium railings for balconies and stairs.", "Лёгкие на вид ограждения из стекла и алюминия для балконов и лестниц."],
+ ["თანამედროვე სივრცეების გადაწყვეტა", "Solutions for modern spaces", "Решения для современных пространств"],
+ ["იდეიდან — დასრულებულ კონსტრუქციამდე", "From concept to finished installation", "От идеи до готовой конструкции"],
+ ["გარანტი ჯგუფი მუშაობს ალუმინის, მინისა და მეტალოპლასტმასის კონსტრუქციების მიმართულებით. კომპანიის პროექტები მოიცავს საცხოვრებელ სახლებს, კომერციულ ობიექტებსა და საზოგადოებრივ სივრცეებს.", "Garanti Group works with aluminium, glass and uPVC systems for homes, commercial properties and public spaces.", "Garanti Group работает с алюминиевыми, стеклянными и металлопластиковыми конструкциями для домов, коммерческих объектов и общественных пространств."],
+ ["ჩვენი მიზანია არქიტექტურული ჩანაფიქრის ფუნქციურ და ესთეტიკურ გადაწყვეტად ქცევა, მასალებისა და დეტალების გააზრებული შერჩევით.", "We turn architectural ideas into functional, attractive installations by carefully selecting materials and components.", "Мы воплощаем архитектурные идеи в функциональных и эстетичных конструкциях, тщательно подбирая материалы и детали."],
+ ["თანამედროვე სისტემები", "Modern systems", "Современные системы"],
+ ["ინდივიდუალური მიდგომა", "Tailored approach", "Индивидуальный подход"],
+ ["საცხოვრებელი ობიექტები", "Residential properties", "Жилые объекты"],
+ ["კომერციული პროექტები", "Commercial projects", "Коммерческие проекты"],
+ ["დაგვიკავშირდით", "Contact us", "Свяжитесь с нами"],
+ ["დაგვიკავშირდით ↗", "Contact us ↗", "Свяжитесь с нами ↗"],
+ ["შერჩეული ნამუშევრები", "Selected work", "Избранные работы"],
+ ["ჩვენი პროექტები", "Our projects", "Наши проекты"],
+ ["პროექტები და არქიტექტურული შთაგონება.", "Projects and architectural inspiration.", "Проекты и архитектурное вдохновение."],
+ ["ყველა პროექტი →", "All projects →", "Все проекты →"],
+ ["რეალური პროექტები დაემატება მალე.", "Projects will be added soon.", "Скоро здесь появятся проекты."],
+ ["ყველა", "All", "Все"],
+ ["პროექტი", "Project", "Проект"],
+ ["პროექტის ტიპი", "Project type", "Тип проекта"],
+ ["მინის ფასადი / ვიტრაჟი", "Glass façade / glazing", "Стеклянный фасад / витраж"],
+ ["შუშის და ალუმინის ატრიუმი", "Glass and aluminium atrium", "Атриум из стекла и алюминия"],
+ ["დამცავი ჟალუზები", "Protective shutters", "Защитные рольставни"],
+ ["პროექტის ფოტო", "Project photo", "Фото проекта"],
+ ["ფოტო", "Photo", "Фото"],
+ ["წინა ფოტო", "Previous photo", "Предыдущее фото"],
+ ["შემდეგი ფოტო", "Next photo", "Следующее фото"],
+ ["ფოტო არ არის დამატებული", "No photo available", "Фотография отсутствует"],
+ ["სანდო სისტემები", "Reliable systems", "Надёжные системы"],
+ ["ტექნოლოგია და", "Technology and", "Технологии и"],
+ ["მასალები", "materials", "материалы"],
+ ["ტექნოლოგია და მასალები", "Technology and materials", "Технологии и материалы"],
+ ["გარანტი ჯგუფის გვერდზე წარმოდგენილია გერმანული REHAU-ს პრემიუმ კლასის პროფილები.", "Garanti Group offers premium German profiles from REHAU.", "Garanti Group предлагает немецкие профили REHAU премиум-класса."],
+ ["REHAU-ს პროფილები გამოიყენება სხვადასხვა ტიპის კარ-ფანჯრის სისტემებში. კონკრეტული პროექტისთვის შესაბამისი გადაწყვეტის შესარჩევად დაგვიკავშირდით.", "REHAU profiles are used in a range of window and door systems. Contact us to find the right option for your project.", "Профили REHAU используются в различных оконных и дверных системах. Свяжитесь с нами, чтобы подобрать решение для вашего проекта."],
+ ["მოდით, ერთად", "Let’s create", "Давайте создадим"],
+ ["შევქმნათ თქვენი სივრცე", "your space together", "ваше пространство вместе"],
+ ["მოდით, ერთად შევქმნათ თქვენი სივრცე", "Let’s create your space together", "Давайте создадим ваше пространство вместе"],
+ ["მოგვიყევით თქვენს პროექტზე და დაგვიკავშირდით კონსულტაციისთვის.", "Tell us about your project and contact us for a consultation.", "Расскажите нам о вашем проекте и свяжитесь с нами для консультации."],
+ ["დარეკვა ↗", "Call us ↗", "Позвонить ↗"],
+ ["ელფოსტის გაგზავნა ↗", "Send an email ↗", "Написать на почту ↗"],
+ ["ტელეფონი", "Phone", "Телефон"],
+ ["ელფოსტა", "Email", "Электронная почта"],
+ ["მდებარეობა", "Location", "Местоположение"],
+ ["გარანტი ჯგუფი ↗", "Garanti Group ↗", "Garanti Group ↗"],
+ ["გარანტი ჯგუფი", "Garanti Group", "Garanti Group"],
+ ["· ყველა უფლება დაცულია", "· All rights reserved", "· Все права защищены"],
+ ["AI ასისტენტი", "AI assistant", "ИИ-ассистент"],
+ ["AI ასისტენტის გახსნა", "Open AI assistant", "Открыть ИИ-ассистент"],
+ ["AI ჩატი", "AI chat", "Чат с ИИ"],
+ ["გარანტი ჯგუფი · AI ასისტენტი", "Garanti Group · AI assistant", "Garanti Group · ИИ-ассистент"],
+ ["რით შეგვიძლია დაგეხმაროთ?", "How can we help?", "Чем мы можем помочь?"],
+ ["გამარჯობა! 👋", "Hello! 👋", "Здравствуйте! 👋"],
+ ["კითხვა გაქვთ? მოგვწერეთ AI ასისტენტს.", "Have a question? Ask our AI assistant.", "Есть вопрос? Напишите нашему ИИ-ассистенту."],
+ ["გამარჯობა! 👋 დაგეხმარებით ალუმინის, მინისა და მეტალოპლასტმასის კონსტრუქციების შესახებ კითხვებზე.", "Hello! 👋 I can answer questions about aluminium, glass and uPVC systems.", "Здравствуйте! 👋 Я могу ответить на вопросы об алюминиевых, стеклянных и металлопластиковых конструкциях."],
+ ["გამარჯობა! რით შეგვიძლია დაგეხმაროთ?", "Hello! How can we help?", "Здравствуйте! Чем мы можем помочь?"],
+ ["მისალმების დამალვა", "Hide greeting", "Скрыть приветствие"],
+ ["ფასის შეთავაზება", "Get a quote", "Запросить цену"],
+ ["დაწერეთ შეკითხვა...", "Type your question…", "Напишите вопрос…"],
+ ["შეტყობინება", "Message", "Сообщение"],
+ ["რა მომსახურებას სთავაზობთ მომხმარებლებს?", "What services do you offer?", "Какие услуги вы предлагаете?"],
+ ["როგორ მივიღო ფასის შეთავაზება?", "How do I get a quote?", "Как получить предложение по цене?"],
+ ["როგორ დაგიკავშირდეთ?", "How can I contact you?", "Как с вами связаться?"],
+ ["თავიდან დაწყება", "Start over", "Начать заново"],
+ ["პასუხს ვამზადებ…", "Preparing a reply…", "Готовлю ответ…"],
+ ["ახალი საუბრისთვის დააჭირეთ „თავიდან დაწყებას“.", "Select Start over to begin a new conversation.", "Нажмите «Начать заново», чтобы начать новый разговор."],
+ ["პასუხი დაგვიანდა. იგივე შეტყობინება ხელახლა გაგზავნეთ.", "The reply timed out. Send your message again.", "Ответ задерживается. Отправьте сообщение ещё раз."],
+ ["კავშირი ვერ დამყარდა. სცადეთ ხელახლა.", "Could not connect. Please try again.", "Не удалось подключиться. Попробуйте ещё раз."],
+ ["პასუხი ვერ მივიღეთ. სცადეთ ხელახლა.", "No reply was received. Please try again.", "Ответ не получен. Попробуйте ещё раз."],
+ ["კომერციული მოთხოვნის მიმოწერა და მითითებული ტელეფონი გადაეცემა კომპანიის ადმინისტრატორს.", "For commercial inquiries, the conversation and the phone number you provide are sent to the company administrator.", "При коммерческом запросе переписка и указанный номер телефона передаются администратору компании."],
+ ["AI-ის პასუხები გადაამოწმეთ კონსულტანტთან ·", "Verify AI replies with a consultant ·", "Проверяйте ответы ИИ у консультанта ·"],
 ].map(([ka,en,ru])=>[ka,{en,ru}]));
+const languageControl=q('#site-language');
+const languageButtons=all('[data-language]',languageControl);
+const languageSummary=q('summary',languageControl);
+const currentLanguage=q('#current-language');
+let language='ka';
+try{language=localStorage.getItem('gg-site-language')||localStorage.getItem('gg-wizard-language')||'ka'}catch{}
+if(!languageButtons.some(button=>button.dataset.language===language))language='ka';
+const t=source=>translations.get(source)?.[language]??source;
+const publicText=new WeakMap();
+const publicAttributes=new WeakMap();
+const excluded='#site-language,#order,#gw-overlay,#gw-open,script,style,textarea,[contenteditable],.gg-user';
+function translatePublic(source){
+ const normalized=source.trim().replace(/\s+/g,' ');
+ const direct=t(normalized);
+ if(direct!==normalized)return source.replace(source.trim(),direct);
+ const photo=normalized.match(/^(.*?) — ფოტო (\d+)$/);
+ if(photo)return t(photo[1])+' — '+t('ფოტო')+' '+photo[2];
+ if(normalized.startsWith('მოთხოვნა №')&&normalized.endsWith(' გადაეცა ადმინისტრატორს.')){
+  const number=normalized.slice('მოთხოვნა №'.length,-' გადაეცა ადმინისტრატორს.'.length).trim();
+  if(language==='en')return 'Request №'+number+' was sent to the administrator.';
+  if(language==='ru')return 'Заявка №'+number+' передана администратору.';
+ }
+ const numberedPhoto=normalized.match(/^ფოტო (\d+)$/);
+ if(numberedPhoto)return t('ფოტო')+' '+numberedPhoto[1];
+ if(normalized.startsWith('· '))return source.replace(source.trim(),'· '+t(normalized.slice(2)));
+ return source;
+}
+function translatePublicNode(node){
+ if(node.nodeType===Node.TEXT_NODE){
+  if(!node.parentElement||node.parentElement.closest(excluded))return;
+  const previous=publicText.get(node);
+  const source=previous?.display===node.data?previous.source:node.data;
+  const display=translatePublic(source);
+  if(display!==source||previous)publicText.set(node,{source,display});
+  if(display!==node.data)node.data=display;
+  return;
+ }
+ if(node.nodeType!==Node.ELEMENT_NODE||node.closest(excluded))return;
+ for(const attr of ['aria-label','alt','placeholder','data-question']){
+  if(!node.hasAttribute(attr))continue;
+  const value=node.getAttribute(attr);
+  const attrs=publicAttributes.get(node)??new Map();
+  const previous=attrs.get(attr);
+  const source=previous?.display===value?previous.source:value;
+  const display=translatePublic(source);
+  if(display!==source||previous){attrs.set(attr,{source,display});publicAttributes.set(node,attrs)}
+  if(value!==display)node.setAttribute(attr,display);
+ }
+ node.childNodes.forEach(translatePublicNode);
+}
+function applyLanguage(){
+ document.documentElement.lang=language;
+ document.title=language==='en'?'GARANTI GROUP | Aluminium, Glass and uPVC':language==='ru'?'GARANTI GROUP | Алюминий, стекло и металлопластик':'GARANTI GROUP | ალუმინი, მინა და მეტალოპლასტმასი';
+ const selectedButton=languageButtons.find(button=>button.dataset.language===language);
+ currentLanguage.textContent=selectedButton.lastChild.textContent.trim();
+ currentLanguage.lang=language;
+ languageSummary.setAttribute('aria-label',t('ენა')+' · '+currentLanguage.textContent);
+ q('.site-flag',languageSummary).replaceWith(q('.site-flag',selectedButton).cloneNode(true));
+ languageButtons.forEach(button=>button.setAttribute('aria-pressed',String(button===selectedButton)));
+ translatePublicNode(document.body);
+ document.dispatchEvent(new Event('gg-language-change'));
+}
+languageButtons.forEach(button=>button.addEventListener('click',()=>{
+ language=button.dataset.language;
+ try{localStorage.setItem('gg-site-language',language)}catch{}
+ languageControl.open=false;
+ languageSummary.focus();
+ applyLanguage();
+}));
+document.addEventListener('click',event=>{if(languageControl.open&&!languageControl.contains(event.target))languageControl.open=false});
+languageControl.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&languageControl.open){languageControl.open=false;languageSummary.focus();event.stopPropagation()}
+});
+new MutationObserver(records=>{
+ for(const record of records){
+  if(record.type==='childList')record.addedNodes.forEach(translatePublicNode);
+  else translatePublicNode(record.target);
+ }
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','alt','placeholder','data-question']});
 function init(){
 const root=q('#order'),form=q('#order-form'),items=q('#items');
 if(ready||!root||!form||!items)return;ready=true;
@@ -597,16 +831,6 @@ const controls=document.createElement('div');controls.className='gg-wizard-contr
 const back=q('.gg-back',controls),next=q('.gg-next',controls);
 const contact=q('.gg-fields',form),consent=q('.gg-consent',form),note=q('#connection-note',form),status=q('#order-status',form);
 const labels=()=>all('.gg-fields>label',items.children[selected]);
-const languageRow=document.createElement('div');
-languageRow.className='gg-wizard-language';
-languageRow.innerHTML='<select id="gg-wizard-lang"><option value="ka" lang="ka">ქართული</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>';
-progress.before(languageRow);
-const languageSelect=q('select',languageRow);
-let language='ka';
-try{language=localStorage.getItem('gg-wizard-language')||'ka'}catch{}
-if(!['ka','ru','en'].includes(language))language='ka';
-languageSelect.value=language;
-const t=source=>translations.get(source)?.[language]??source;
 const localizedText=new WeakMap();
 function localizeText(node,source=node.textContent){
  const previous=localizedText.get(node);
@@ -622,7 +846,6 @@ function localizeForm(){
  root.lang=language;
  root.setAttribute('aria-label',t('შეკვეთის კონფიგურატორი'));
  close.setAttribute('aria-label',t('დახურვა'));
- languageSelect.setAttribute('aria-label',t('ენა'));
  back.textContent=t('← უკან');
  launchers.forEach(button=>{
   button.textContent=t('შეკვეთის დაწყება ↗');
@@ -645,11 +868,7 @@ function localizeForm(){
  localizeText(note);
  localizeText(status);
 }
-languageSelect.addEventListener('change',()=>{
- language=languageSelect.value;
- try{localStorage.setItem('gg-wizard-language',language)}catch{}
- render();
-});
+document.addEventListener('gg-language-change',render);
 new MutationObserver(()=>localizeText(status)).observe(status,{childList:true});
 new MutationObserver(records=>{
  for(const record of records){
@@ -721,7 +940,7 @@ const contactArea=q('#contact .contact-actions');if(contactArea){const b=launche
 localizeForm();
 form.addEventListener('gg-order-state',e=>{sending=e.detail==='sending';if(e.detail==='success')completed=true;form.setAttribute('aria-busy',String(sending));render()});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()});else{const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{applyLanguage();const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()});else{applyLanguage();const obs=new MutationObserver(()=>{if(q('#order-form')){obs.disconnect();init()}});obs.observe(document.body,{childList:true,subtree:true});init()}
 })();
 </script>
 
